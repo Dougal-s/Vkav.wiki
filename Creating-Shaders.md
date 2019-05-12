@@ -1,0 +1,67 @@
+Shaders consist of three files, a fragment shader(`frag.spv`), a vertex shader(`vert.spv`) and a config file(`config`). Both the fragment shader and vertex shader are SPIR-V binary files, which can be compiled from glsl using glslang.
+
+# Fragment Shader
+Fragment shaders are a required part of each shader. If written in GLSL they will have the format:
+```glsl
+#version 450
+#extension GL_ARB_separate_shader_objects : enable
+#extension GL_GOOGLE_include_directive : enable
+
+layout(constant_id = 0) const int audioSize        = 1;
+layout(constant_id = 1) const float smoothingLevel = 0.f;
+layout(constant_id = 2) const int width            = 1;
+layout(constant_id = 3) const int height           = 1;
+
+layout(binding = 0) uniform audioVolume {
+	float lVolume;
+	float rVolume;
+};
+
+layout(binding = 1) uniform samplerBuffer lBuffer;
+layout(binding = 2) uniform samplerBuffer rBuffer;
+
+layout(binding = 3) uniform sampler2D backgroundImage;
+
+layout(location = 0) out vec4 outColor;
+
+#define kernel
+#include "../smoothing/smoothing.glsl"
+#undef kernel
+
+void main() {
+	// ...
+}
+```
+
+To access smoothed audio data, use the `smoothTexture()` function, which accepts a samplerBuffer and an index. `smoothTexture()` simulates a sampler with address mode VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT. The volume of the left and right audio channels are stored in lVolume and rVolume respectively.
+
+# Vertex Shader (Optional)
+The vertex shader is not required but can be used to pass per vertex data to the fragment shader. Unlike the fragment shader, the vertex shader does not accept inputs. Instead, per vertex data can be calculated using gl_VertexIndex. A vertex shader will typically resemble the default vertex shader:
+```glsl
+#version 450
+#extension GL_ARB_separate_shader_objects : enable
+
+vec2 positions[6] = vec2[](
+	vec2(-1.0f, -1.0f), // top left
+	vec2(1.0f, -1.0f),  // top right
+	vec2(-1.0f, 1.0f),  // bottom left
+
+	vec2(1.0f, 1.0f),   // bottom right
+	vec2(-1.0f, 1.0f),  // bottom left
+	vec2(1.0f, -1.0f)   // top right
+);
+
+void main() {
+	gl_Position = vec4(positions[gl_VertexIndex], 0.0, 1.0);
+}
+```
+
+# Config File (Optional)
+The config file is optional but can be used to pass settings to the fragment shader and vertex shader using specialization constants. Each setting has the format:  
+`(id=ID) VAR_TYPE VAR_NAME = VAR_VALUE`  
+ID is the specialization constant id used by the fragment shader. VAR_TYPE is the variable type, either a float or int. VAR_NAME is the name of the setting; however, VAR_NAME is ignored as ID is used to identify the setting. Finally, VAR_VAL is the value used by the fragment shader.  
+There are also predefined settings that can be set in the config file:
+* module="ENTRY_POINT" (allows the user to set an entry point for the fragment shader)
+
+### Comments  
+Text can be commented out using `//`.
