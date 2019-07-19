@@ -62,6 +62,7 @@ The config file is optional but can be used to pass settings to the fragment sha
 ID is the specialization constant id used by the fragment shader. VAR_TYPE is the variable type, either a float or int. VAR_NAME is the name of the setting; however, VAR_NAME is ignored as ID is used to identify the setting. Finally, VAR_VAL is the value used by the fragment shader.  
 There are also predefined settings that can be set in the config file:
 * module="ENTRY_POINT" (allows the user to set an entry point for the fragment shader)
+* vertexCount=VERTEX_COUNT (sets the number of vertices to render. default is 6.)
 
 ### Comments  
 Text can be commented out using `//`.
