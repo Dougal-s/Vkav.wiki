@@ -15,6 +15,7 @@ layout(constant_id = 3) const int height           = 1;
 layout(binding = 0) uniform audioVolume {
 	float lVolume;
 	float rVolume;
+	uint time;
 };
 
 layout(binding = 1) uniform samplerBuffer lBuffer;
@@ -33,7 +34,7 @@ void main() {
 }
 ```
 
-To access smoothed audio data, use the `smoothTexture()` function, which accepts a samplerBuffer and an index. `smoothTexture()` simulates a sampler with address mode VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT. The volume of the left and right audio channels are stored in lVolume and rVolume respectively.
+To access smoothed audio data, use the `smoothTexture()` function, which accepts a samplerBuffer and an index. `smoothTexture()` simulates a sampler with address mode VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT. The volume of the left and right audio channels are stored in lVolume and rVolume respectively. The time in milliseconds since the start of the program is stored in time.
 
 # Vertex Shader (Optional)
 The vertex shader is not required but can be used to pass per vertex data to the fragment shader. Unlike the fragment shader, the vertex shader does not accept inputs. Instead, per vertex data can be calculated using gl_VertexIndex. A vertex shader will typically resemble the default vertex shader:
