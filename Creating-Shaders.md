@@ -25,16 +25,14 @@ layout(binding = 3) uniform sampler2D backgroundImage;
 
 layout(location = 0) out vec4 outColor;
 
-#define kernel
 #include "../smoothing/smoothing.glsl"
-#undef kernel
 
 void main() {
 	// ...
 }
 ```
 
-To access smoothed audio data, use the `smoothTexture()` function, which accepts a samplerBuffer and an index. `smoothTexture()` simulates a sampler with address mode VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT. The volume of the left and right audio channels are stored in lVolume and rVolume respectively. The time in milliseconds since the start of the program is stored in time.
+To access smoothed audio data, use `kernelSmoothTexture()` or `mcatSmoothTexture()`, which accept a samplerBuffer and an index. `smoothTexture()` simulates a sampler with address mode VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT. The volume of the left and right audio channels are stored in lVolume and rVolume respectively. The time in milliseconds since the start of the program is stored in time.
 
 # Vertex Shader (Optional)
 The vertex shader is not required but can be used to pass per vertex data to the fragment shader. Unlike the fragment shader, the vertex shader does not accept inputs. Instead, per vertex data can be calculated using gl_VertexIndex. A vertex shader will typically resemble the default vertex shader:
