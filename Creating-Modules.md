@@ -1,7 +1,7 @@
-Shaders consist of three files, a fragment shader(`frag.spv`), a vertex shader(`vert.spv`) and a config file(`config`). Both the fragment shader and vertex shader are SPIR-V binary files, which can be compiled from glsl using glslang.
+Modules are made of of one or more layers and a config file(`config`). Each layer is composed of a fragment shader(`frag.spv`) and a vertex shader(`vert.spv`) placed within a directory, and is assigned a number from 1 - the number of layers. The layer number is the same as the name of directory and determines the order in which the shaders are rendered. The fragment shaders and vertex shaders are SPIR-V binary files, which can be compiled from glsl using glslang.
 
 # Fragment Shader
-Fragment shaders are a required part of each shader. If written in GLSL they will have the format:
+Fragment shaders are a required part of each layer. If written in GLSL they will have the format:
 ```glsl
 #version 450
 #extension GL_ARB_separate_shader_objects : enable
