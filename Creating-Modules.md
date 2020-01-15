@@ -59,6 +59,13 @@ void main() {
 The config file is optional but can be used to pass settings to the fragment shader and vertex shader using specialization constants. Each setting has the format:  
 `(id=ID) VAR_TYPE VAR_NAME = VAR_VALUE`  
 ID is the specialization constant id used by the fragment shader. VAR_TYPE is the variable type, either a float or int. VAR_NAME is the name of the setting; however, VAR_NAME is ignored as ID is used to identify the setting. Finally, VAR_VAL is the value used by the fragment shader.  
+Specialization constants are also used to pass global settings to the shader. These are composed of:
+* id=0 audio size
+* id=1 smoothing level
+* id=2 screen width
+* id=3 screen height
+* id=4-10 reserved for future use
+
 There are also predefined settings that can be set in the config file:
 * module="ENTRY_POINT" (allows the user to set an entry point for the fragment shader)
 * vertexCount=VERTEX_COUNT (sets the number of vertices to render. default is 6.)
