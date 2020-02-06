@@ -22,6 +22,7 @@ layout(binding = 1) uniform samplerBuffer lBuffer;
 layout(binding = 2) uniform samplerBuffer rBuffer;
 
 layout(binding = 3) uniform sampler2D backgroundImage;
+layout(binding = 4) uniform sampler2D moduleImage;
 
 layout(location = 0) out vec4 outColor;
 
@@ -68,7 +69,8 @@ Specialization constants are also used to pass global settings to the shader. Th
 
 There are also predefined settings that can be set in the config file:
 * module="ENTRY_POINT" (allows the user to set an entry point for the fragment shader)
-* vertexCount=VERTEX_COUNT (sets the number of vertices to render. default is 6.)
+* vertexCount=VERTEX_COUNT" (sets the number of vertices to render. default is 6.)
+* image="IMAGE_PATH" (Makes the image at IMAGE_PATH accessible through layout binding 4(moduleImage in the example code).)
 
 ### Comments  
 Text can be commented out using `//`.
