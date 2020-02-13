@@ -65,7 +65,8 @@ Specialization constants are also used to pass global settings to the shader. Th
 * id=1 smoothing level
 * id=2 screen width
 * id=3 screen height
-* id=4-10 reserved for future use
+* id=4 vertex count
+* id=5-10 reserved for future use
 
 There are also predefined settings that can be set in the config file:
 * module="ENTRY_POINT" (allows the user to set an entry point for the fragment shader)
