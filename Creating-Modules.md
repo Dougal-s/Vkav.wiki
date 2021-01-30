@@ -1,4 +1,4 @@
-Modules are made of of one or more layers and a config file(`config`). Each layer is composed of a fragment shader(`frag.spv`) and a vertex shader(`vert.spv`) placed within a directory, and is assigned a number from 1 - the number of layers. The layer number is the same as the name of directory and determines the order in which the shaders are rendered. The fragment shaders and vertex shaders are SPIR-V binary files, which can be compiled from glsl using glslang.
+Modules are made of of one or more layers and a config file(`config`). Each layer is composed of a fragment shader(`frag.spv`) and a vertex shader(`vert.spv`) placed within a directory, and is assigned a number from 1 - the number of layers. The layer number is the same as the name of directory and determines the order in which the shaders are rendered. The fragment shaders and vertex shaders are SPIR-V binary files, which can be compiled from glsl using glslc.
 
 # Fragment Shader
 Fragment shaders are a required part of each layer. If written in GLSL they will have the format:
@@ -12,17 +12,18 @@ layout(constant_id = 1) const float smoothingLevel = 0.f;
 layout(constant_id = 2) const int width            = 1;
 layout(constant_id = 3) const int height           = 1;
 
-layout(binding = 0) uniform audioVolume {
+layout(set = 0, binding = 0) uniform audioVolume {
 	float lVolume;
 	float rVolume;
 	uint time;
 };
 
-layout(binding = 1) uniform samplerBuffer lBuffer;
-layout(binding = 2) uniform samplerBuffer rBuffer;
+layout(set = 0, binding = 1) uniform samplerBuffer lBuffer;
+layout(set = 0, binding = 2) uniform samplerBuffer rBuffer;
 
-layout(binding = 3) uniform sampler2D backgroundImage;
-layout(binding = 4) uniform sampler2D moduleImage;
+layout(set = 0, binding = 3) uniform sampler2D backgroundImage;
+
+layout(set = 1, binding = 0) uniform sampler2D moduleImage;
 
 layout(location = 0) out vec4 outColor;
 
@@ -57,7 +58,30 @@ void main() {
 ```
 
 # Config File (Optional)
-The config file is optional but can be used to pass settings to the fragment shader and vertex shader using specialization constants. Each setting has the format:  
+The config file specifies the information that gets passed to the fragment and vertex shaders using a INI like syntax. In the config file there are three separate sections. The global section, the resources section and the parameter section. The default section is the global section and the current section can be set using
+
+```TOML
+[section_name]
+```
+section names can also appear on the same line as keys
+```TOML
+[section_name]
+```
+
+### Global
+The `global` section specifies the following variables:
+
+| Name | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| module | string | "main" | the entry point for the fragment shader |
+| vertexCount | integer | 6 | the number of vertices drawn by the vertex shader |
+
+
+
+### Resources
+The resource section specifies resources which should be passed to the shaders via uniforms.
+
+Each setting has the format:  
 `(id=ID) VAR_TYPE VAR_NAME = VAR_VALUE`  
 ID is the specialization constant id used by the fragment shader. VAR_TYPE is the variable type, either a float or int. VAR_NAME is the name of the setting; however, VAR_NAME is ignored as ID is used to identify the setting. Finally, VAR_VAL is the value used by the fragment shader.  
 Specialization constants are also used to pass global settings to the shader. These are composed of:
@@ -71,7 +95,6 @@ Specialization constants are also used to pass global settings to the shader. Th
 There are also predefined settings that can be set in the config file:
 * module="ENTRY_POINT" (allows the user to set an entry point for the fragment shader)
 * vertexCount=VERTEX_COUNT" (sets the number of vertices to render. default is 6.)
-* image="IMAGE_PATH" (Makes the image at IMAGE_PATH accessible through layout binding 4(moduleImage in the example code).)
 
 ### Comments  
-Text can be commented out using `//`.
+Text can be commented out using `#`.
