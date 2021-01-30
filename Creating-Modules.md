@@ -60,12 +60,12 @@ void main() {
 # Config File (Optional)
 The config file specifies the information that gets passed to the fragment and vertex shaders using a INI like syntax. In the config file there are three separate sections. The global section, the resources section and the parameter section. The default section is the global section and the current section can be set using
 
-```TOML
+```INI
 [section_name]
 ```
-section names can also appear on the same line as keys
-```TOML
-[section_name]
+section names can also appear on the same line as keys like so:
+```INI
+[section_name] name = value
 ```
 
 ### Global
@@ -76,25 +76,49 @@ The `global` section specifies the following variables:
 | module | string | "main" | the entry point for the fragment shader |
 | vertexCount | integer | 6 | the number of vertices drawn by the vertex shader |
 
-
+Variables in the global section can be set using the format
+```INI
+name = value
+```
+with optional whitespace.
 
 ### Resources
 The resource section specifies resources which should be passed to the shaders via uniforms.
+Each line has the format:
+```ini
+(id=ID) type name = value
+```
+ID specifies the binding of the data within descriptor set one.  
+Type specifies the type of data being passed through the uniform and can be one of the following.
+| type | value format | glsl |
+| ---- | ------------ | ---- |
+| image | `"path/to/image"` or<br/>`path/to/image` if there is no whitespace | `layout(set = 1, binding = ID) uniform sampler2D name;`
 
-Each setting has the format:  
-`(id=ID) VAR_TYPE VAR_NAME = VAR_VALUE`  
-ID is the specialization constant id used by the fragment shader. VAR_TYPE is the variable type, either a float or int. VAR_NAME is the name of the setting; however, VAR_NAME is ignored as ID is used to identify the setting. Finally, VAR_VAL is the value used by the fragment shader.  
-Specialization constants are also used to pass global settings to the shader. These are composed of:
-* id=0 audio size
-* id=1 smoothing level
-* id=2 screen width
-* id=3 screen height
-* id=4 vertex count
-* id=5-10 reserved for future use
+Name must not contain whitespace characters but is otherwise ignored by the parser.
 
-There are also predefined settings that can be set in the config file:
-* module="ENTRY_POINT" (allows the user to set an entry point for the fragment shader)
-* vertexCount=VERTEX_COUNT" (sets the number of vertices to render. default is 6.)
+### Parameter
+The parameter section specifies parameters values which will be passed to the shaders via specialization constants.
+Each parameter has the format:  
+```INI
+(id=ID) type name = value
+```
+ID is the specialization constant id used by the shaders.  
+type is the variable type, which can be one of the following:
+* int
+* float
+
+Name must not contain whitespace characters but is otherwise ignored by the parser.  
+Value is the value passed to the shaders.
+
+There are some also some predefined parameters passed to the shaders. These are composed of:
+| id | name | type | description |
+| -- | ---- | ---- | ----------- |
+| 0  | audio size | int | the size of the left and right audio buffers |
+| 1  | smoothing level | float | how smooth the spectrum should appear.<br/>is typically passed unaltered as the stdDeviation to kernelSmoothTexture() |
+| 2  | screen width | int | the width of the viewport in pixels |
+| 3  | screen height | int | the height of the viewport in pixels |
+| 4  | vertex count | int | the number of vertices drawn by the vertex shader |
+| 5-10 | reserved |  | reserved for future use |
 
 ### Comments  
 Text can be commented out using `#`.
